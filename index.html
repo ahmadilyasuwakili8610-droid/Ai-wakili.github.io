@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Wakili Bank</title>
+
+<style>
+* {margin:0;padding:0;box-sizing:border-box;}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0f172a;
+    color: white;
+    transition: 0.3s;
+}
+
+.light {
+    background: #f1f5f9;
+    color: black;
+}
+
+.sidebar {
+    width:220px;
+    height:100vh;
+    position:fixed;
+    background:#1e293b;
+    padding:20px;
+}
+
+.sidebar h2 {color:#38bdf8;}
+
+.sidebar a {
+    display:block;
+    margin:15px 0;
+    cursor:pointer;
+}
+
+.main {
+    margin-left:240px;
+    padding:30px;
+}
+
+.section {display:none;}
+.active {display:block;}
+
+.card {
+    background:#334155;
+    padding:20px;
+    margin:10px 0;
+    border-radius:10px;
+}
+
+button {
+    padding:8px 15px;
+    margin:5px;
+    cursor:pointer;
+}
+
+input {
+    padding:8px;
+    margin:5px;
+}
+
+.toggle {
+    position:absolute;
+    bottom:20px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>AI Wakili Bank</h2>
+
+    <a onclick="show('home')">Home</a>
+    <a onclick="show('dashboard')">Dashboard</a>
+    <a onclick="show('bank')">Banking</a>
+    <a onclick="show('about')">About</a>
+    <a onclick="show('signup')">Signup</a>
+    <a onclick="show('login')">Login</a>
+
+    <button class="toggle" onclick="toggleMode()">🌙 Mode</button>
+</div>
+
+<div class="main">
+
+<!-- HOME -->
+<div id="home" class="section active">
+    <h1>Welcome to AI Wakili Bank</h1>
+    <p>Your smart digital banking solution.</p>
+
+    <div class="card">
+        <p>✔ Secure Transactions</p>
+        <p>✔ Fast Deposits & Withdrawals</p>
+        <p>✔ Real-time Balance Tracking</p>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section">
+    <h1 id="welcome">Dashboard</h1>
+
+    <div class="card">
+        Balance: ₦<span id="balance">0</span>
+    </div>
+</div>
+
+<!-- BANKING -->
+<div id="bank" class="section">
+    <h1>Transactions</h1>
+
+    <input type="number" id="amount" placeholder="Enter Amount"><br>
+
+    <button onclick="deposit()">Deposit</button>
+    <button onclick="withdraw()">Withdraw</button>
+
+    <h3>History</h3>
+    <ul id="history"></ul>
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="section">
+    <h1>About AI Wakili Bank</h1>
+
+    <div class="card">
+        <p>
+        AI Wakili Bank is a modern digital banking system designed to provide
+        secure and efficient financial services.
+        </p>
+
+        <h3>Features:</h3>
+        <ul>
+            <li>✔ Account Registration & Login</li>
+            <li>✔ Deposit and Withdraw System</li>
+            <li>✔ Transaction History</li>
+            <li>✔ Smart Dashboard Interface</li>
+        </ul>
+    </div>
+</div>
+
+<!-- SIGNUP -->
+<div id="signup" class="section">
+    <h1>Create Account</h1>
+
+    <input id="name" placeholder="Name"><br>
+    <input id="email" placeholder="Email"><br>
+    <input id="password" type="password" placeholder="Password"><br>
+
+    <button onclick="signup()">Register</button>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="section">
+    <h1>Login</h1>
+
+    <input id="loginEmail" placeholder="Email"><br>
+    <input id="loginPassword" type="password" placeholder="Password"><br>
+
+    <button onclick="login()">Login</button>
+</div>
+
+</div>
+
+<script>
+// Navigation
+function show(id){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+// Theme
+function toggleMode(){
+    document.body.classList.toggle('light');
+}
+
+// Data
+let balance = Number(localStorage.getItem("balance")) || 0;
+let history = JSON.parse(localStorage.getItem("history")) || [];
+
+function updateUI(){
+    document.getElementById("balance").innerText = balance;
+
+    let h = document.getElementById("history");
+    if(!h) return;
+
+    h.innerHTML="";
+    history.forEach(item=>{
+        h.innerHTML += `<li>${item}</li>`;
+    });
+}
+updateUI();
+
+// Banking
+function deposit(){
+    let amt = Number(document.getElementById("amount").value);
+    if(amt <= 0) return alert("Invalid amount");
+
+    balance += amt;
+    history.push("Deposited ₦" + amt);
+
+    save();
+}
+
+function withdraw(){
+    let amt = Number(document.getElementById("amount").value);
+
+    if(amt > balance) return alert("Insufficient balance");
+
+    balance -= amt;
+    history.push("Withdrew ₦" + amt);
+
+    save();
+}
+
+function save(){
+    localStorage.setItem("balance", balance);
+    localStorage.setItem("history", JSON.stringify(history));
+    updateUI();
+}
+
+// Signup
+function signup(){
+    let name = val("name");
+    let email = val("email");
+    let password = val("password");
+
+    if(!name||!email||!password) return alert("Fill all fields");
+
+    localStorage.setItem("user", JSON.stringify({name,email,password}));
+    alert("Account created!");
+}
+
+// Login
+function login(){
+    let email = val("loginEmail");
+    let password = val("loginPassword");
+
+    let user = JSON.parse(localStorage.getItem("user"));
+
+    if(!user) return alert("No account");
+
+    if(email===user.email && password===user.password){
+        document.getElementById("welcome").innerText = "Welcome " + user.name;
+        show('dashboard');
+    } else {
+        alert("Wrong details");
+    }
+}
+
+// Helper
+function val(id){
+    return document.getElementById(id).value;
+}
+</script>
+
+</body>
+</html>
